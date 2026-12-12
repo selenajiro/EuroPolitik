@@ -129,20 +129,28 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-    const europeBounds = L.latLngBounds([34, -45], [71, 35]);
+    // The box the server clips every country to (CountryController.europeClip).
+    const dataBounds = L.latLngBounds([34, -25], [71, 45]);
 
     const map = L.map('map', {
         minZoom: 3,
         zoomSnap: 0.3,
         zoomDelta: 0.3,
-        maxBounds: europeBounds.pad(0.25),
+        // Generous room to the west so the starting view can sit against the sidebar.
+        maxBounds: L.latLngBounds([24.75, -180], [80.25, 55]),
         maxBoundsViscosity: 1.0
-    }).fitBounds(europeBounds);
+    });
 
-    setTimeout(() => {
+    // Fit all of Europe, then slide the map so its eastern edge meets the sidebar.
+    function showEurope() {
         map.invalidateSize();
-        map.fitBounds(europeBounds);
-    }, 100);
+        map.fitBounds(dataBounds, { animate: false });
+        const gap = map.getSize().x - map.latLngToContainerPoint(dataBounds.getNorthEast()).x;
+        if (gap > 0) map.panBy([-gap, 0], { animate: false });
+    }
+
+    showEurope();
+    setTimeout(showEurope, 100);
 
     const LAYERS = {
         eu: { type: 'boolean', label: 'EU member', otherLabel: 'Non-EU', property: 'euMember' },
@@ -246,13 +254,13 @@
             extra += `<div class="fact"><span class="label">Leaning</span><span class="value">${p.currentPoliticalLeaningLabel}${score}</span></div>`;
         }
         if (p.population != null) {
-            extra += `<div class="fact"><span class="label">Population${p.populationYear ? ` (${p.populationYear})` : ''}</span><span class="value">${formatCompact(p.population)}</span></div>`;
+            extra += `<div class="fact"><span class="label">Population${p.populationYear ? ` (${p.populationYear})` : ''}</span><span class="value">${formatNumber(p.population)}</span></div>`;
         }
         if (p.unemploymentRate != null) {
             extra += `<div class="fact"><span class="label">Unemployment${p.unemploymentRateYear ? ` (${p.unemploymentRateYear})` : ''}</span><span class="value">${Number(p.unemploymentRate).toFixed(1)}%</span></div>`;
         }
         if (p.gdpPerCapita != null) {
-            extra += `<div class="fact"><span class="label">GDP/capita${p.gdpPerCapitaYear ? ` (${p.gdpPerCapitaYear})` : ''}</span><span class="value">\u20ac${formatCompact(p.gdpPerCapita)}</span></div>`;
+            extra += `<div class="fact"><span class="label">GDP/capita${p.gdpPerCapitaYear ? ` (${p.gdpPerCapitaYear})` : ''}</span><span class="value">\u20ac${formatNumber(p.gdpPerCapita)}</span></div>`;
         }
 
         return `

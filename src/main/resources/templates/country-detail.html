@@ -216,7 +216,7 @@
             document.getElementById('loading').remove();
 
             const areaText = profile.areaSquareKm
-                ? `${Math.round(profile.areaSquareKm).toLocaleString()} km²`
+                ? `${formatNumber(Math.round(profile.areaSquareKm))} km²`
                 : 'Unknown';
 
             const pendingElections = profile.politicalEvents.filter(e => e.eventType === 'ELECTION_HELD');
@@ -235,7 +235,7 @@
                 if (statsByIndicator[s.indicator]) statsByIndicator[s.indicator].push(s);
             });
             Object.values(statsByIndicator).forEach(list => list.sort((a, b) => b.year - a.year));
-            const statRow = s => row(String(s.year), `${s.value ?? ''} ${s.unit || ''}`);
+            const statRow = s => row(String(s.year), `${formatNumber(s.value)} ${s.unit || ''}`);
 
             const wrap = document.getElementById('content');
             wrap.insertAdjacentHTML('beforeend', `
@@ -320,8 +320,12 @@
 
             renderFolder('elections-folder', electionItems, item => item.html);
 
-            renderFolder('meps-folder', profile.meps, m => row(m.fullName, m.politicalGroup || ''),
-                { searchable: true, searchPlaceholder: 'Search MEPs...', searchKeys: ['fullName'] });
+            if (c.euMember) {
+                renderFolder('meps-folder', profile.meps, m => row(m.fullName, m.politicalGroup || ''),
+                    { searchable: true, searchPlaceholder: 'Search MEPs...', searchKeys: ['fullName'] });
+            } else {
+                document.getElementById('meps-folder').innerHTML = '<div class="empty">Not an EU member</div>';
+            }
 
             renderFolder('events-folder', sortedEvents, e => row(e.title, e.eventDate));
 

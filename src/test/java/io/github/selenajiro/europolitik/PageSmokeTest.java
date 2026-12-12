@@ -41,7 +41,7 @@ class PageSmokeTest extends AbstractIntegrationTest {
     }
 
     static Stream<String> pagesUsingCommonScript() {
-        return Stream.of("/map", "/countries/1");
+        return Stream.of("/map", "/countries/1", "/compare");
     }
 
     @ParameterizedTest

@@ -37,6 +37,7 @@
 <body>
 <nav th:replace="~{fragments/nav :: nav}"></nav>
 <script src="/js/auth.js"></script>
+<script src="/js/common.js"></script>
 <div class="wrap">
     <h1>Compare countries</h1>
     <div class="picker">
@@ -59,7 +60,7 @@
 
     function renderColumn(profile) {
         const c = profile.country;
-        const areaText = profile.areaSquareKm ? `${Math.round(profile.areaSquareKm).toLocaleString()} km²` : 'Unknown area';
+        const areaText = profile.areaSquareKm ? `${formatNumber(Math.round(profile.areaSquareKm))} km²` : 'Unknown area';
         return `
                 <div class="column">
                     <h2>${c.name}</h2>
@@ -77,12 +78,12 @@
                         ${profile.elections.length ? profile.elections.map(e => row(e.name, e.electionDate)).join('') : '<div class="empty">None recorded yet</div>'}
                     </section>
                     <section>
-                        <h3>MEPs (${profile.meps.length})</h3>
-                        ${profile.meps.length ? profile.meps.map(m => row(m.fullName, m.politicalGroup || '')).join('') : '<div class="empty">None recorded yet</div>'}
+                        <h3>MEPs${c.euMember ? ` (${profile.meps.length})` : ''}</h3>
+                        ${!c.euMember ? '<div class="empty">Not an EU member</div>' : profile.meps.length ? profile.meps.map(m => row(m.fullName, m.politicalGroup || '')).join('') : '<div class="empty">None recorded yet</div>'}
                     </section>
                     <section>
                         <h3>Statistics (${profile.statistics.length})</h3>
-                        ${profile.statistics.length ? profile.statistics.map(s => row(`${s.indicator} (${s.year})`, `${s.value ?? ''} ${s.unit || ''}`)).join('') : '<div class="empty">None recorded yet</div>'}
+                        ${profile.statistics.length ? profile.statistics.map(s => row(`${s.indicator} (${s.year})`, `${formatNumber(s.value)} ${s.unit || ''}`)).join('') : '<div class="empty">None recorded yet</div>'}
                     </section>
                 </div>
             `;
